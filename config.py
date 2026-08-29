@@ -1,3 +1,4 @@
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -12,9 +13,9 @@ class Settings(BaseSettings):
     # ต้องรวม path เวอร์ชันไว้ในค่านี้ด้วย (เช่น http://127.0.0.1:1234/v1 หรือ
     # https://openrouter.ai/api/v1) เพราะโค้ดจะต่อ "/chat/completions" และ
     # "/models" เข้าไปเองตรงๆ ไม่มีการเดา path ให้
-    LLM_BASE_URL: str
-    LLM_API_KEY: str
-    LLM_MODEL: str
+    LLM_BASE_URL: str = ""
+    LLM_API_KEY: str = ""
+    LLM_MODEL: str = ""
 
     # รายชื่อโมเดลใน dropdown คั่นด้วย comma — เก็บสั้น ๆ ไม่ดึงแคตตาล็อกทั้งก้อน
     # LLM_MODEL จะถูกใส่เป็นตัวเลือกแรกเสมอ แม้ไม่ได้อยู่ในรายการนี้
@@ -26,6 +27,13 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env", env_file_encoding="utf-8", extra="ignore"
     )
+
+    @field_validator("LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL", "LLM_MODELS", mode="before")
+    @classmethod
+    def strip_env(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip().strip('"').strip("'")
+        return value
 
     @property
     def model_choices(self) -> list[str]:

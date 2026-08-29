@@ -30,6 +30,22 @@ def _auth_headers() -> dict[str, str]:
     return {"Authorization": f"Bearer {settings.LLM_API_KEY}"}
 
 
+def _llm_base_url() -> str:
+    url = settings.LLM_BASE_URL.rstrip("/")
+    if not url.startswith(("http://", "https://")):
+        raise LLMConnectionError(
+            "ยังไม่ได้ตั้งค่า LLM_BASE_URL บน Vercel "
+            "ไปที่ Project Settings → Environment Variables "
+            "ใส่ LLM_BASE_URL=https://openrouter.ai/api/v1 และ LLM_API_KEY แล้วกด Redeploy"
+        )
+    if not settings.LLM_API_KEY:
+        raise LLMConnectionError(
+            "ยังไม่ได้ตั้งค่า LLM_API_KEY บน Vercel "
+            "ใส่คีย์จาก OpenRouter ใน Environment Variables แล้ว Redeploy"
+        )
+    return url
+
+
 def resolve_model(requested: str | None) -> str:
     """รับเฉพาะโมเดลที่อยู่ในรายการสั้น ๆ จาก .env — กันผู้ใช้ยิงโมเดลแพงนอกลิสต์"""
     if requested and requested in settings.model_choices:
@@ -87,7 +103,7 @@ async def list_models() -> list[dict[str, Any]]:
     async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT) as client:
         try:
             response = await client.get(
-                f"{settings.LLM_BASE_URL}/models",
+                f"{_llm_base_url()}/models",
                 headers=_auth_headers(),
             )
             response.raise_for_status()
@@ -120,7 +136,7 @@ async def chat(
     async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT) as client:
         try:
             response = await client.post(
-                f"{settings.LLM_BASE_URL}/chat/completions",
+                f"{_llm_base_url()}/chat/completions",
                 headers=_auth_headers(),
                 json=payload,
             )
@@ -163,7 +179,7 @@ async def chat_stream(
         async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT) as client:
             async with client.stream(
                 "POST",
-                f"{settings.LLM_BASE_URL}/chat/completions",
+                f"{_llm_base_url()}/chat/completions",
                 headers=_auth_headers(),
                 json=payload,
             ) as response_llm:
@@ -201,6 +217,8 @@ async def chat_stream(
                     content = choices[0].get("delta", {}).get("content")
                     if content:
                         yield {"type": "delta", "content": content}
+    except LLMConnectionError as exc:
+        yield {"type": "error", "message": exc.message}
     except httpx.ConnectError:
         yield {
             "type": "error",

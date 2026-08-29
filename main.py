@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from config import settings
 from routers.chat import router as chat_router
 
 # หาโฟลเดอร์ static/templates จาก path ของไฟล์นี้เอง แทนที่จะพึ่ง current working
@@ -51,5 +52,7 @@ async def index(request: Request):
 
 @app.get("/health")
 async def health():
-    # ใช้เช็คว่าเซิร์ฟเวอร์ยังรันอยู่เฉยๆ (ไม่ได้เช็คว่าคุยกับผู้ให้บริการ AI ได้ไหม)
-    return {"status": "ok"}
+    configured = settings.LLM_BASE_URL.startswith(("http://", "https://")) and bool(
+        settings.LLM_API_KEY
+    )
+    return {"status": "ok", "llm_configured": configured}
