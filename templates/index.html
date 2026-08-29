@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="th" data-role="teacher">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ผู้ช่วยเรียน · AI4BA IT KMITL</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.7/dist/purify.min.js"></script>
+  </head>
+  <body>
+    <div class="app-container">
+      <header class="app-header">
+        <div class="peer">
+          <img
+            id="peer-avatar"
+            class="peer-avatar"
+            src="/static/img/roles/teacher.jpg"
+            alt=""
+            width="48"
+            height="48"
+          />
+          <div class="app-header-text">
+            <p class="brand-mark">กำลังคุยกับ</p>
+            <h1 id="peer-name">ครูอร</h1>
+            <span id="app-subtitle" class="app-subtitle">อาจารย์</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="credits-button" class="header-button" type="button" title="ดูรายชื่อผู้จัดทำ">
+            ผู้จัดทำ
+          </button>
+          <button id="new-chat-button" class="header-button" type="button" title="เริ่มบทสนทนาใหม่ (ล้างความจำของ session นี้)">
+            เริ่มใหม่
+          </button>
+        </div>
+      </header>
+
+      <div class="role-toolbar">
+        <span class="role-toolbar-label">เลือกคุยกับ</span>
+        <select id="role-select" class="visually-hidden" title="เลือกบทบาท"></select>
+        <div id="role-bar" class="role-bar" role="radiogroup" aria-label="เลือกคนที่จะคุยด้วย"></div>
+      </div>
+
+      <div class="chat-stage">
+        <div class="chat-wallpaper" aria-hidden="true"></div>
+        <main id="chat-window" class="chat-window">
+        <div id="empty-state" class="empty-state">
+          <img
+            id="empty-avatar"
+            class="empty-avatar"
+            src="/static/img/roles/teacher.jpg"
+            alt=""
+            width="96"
+            height="96"
+          />
+          <p id="empty-state-kicker" class="empty-state-kicker">กำลังคุยกับ</p>
+          <h2 id="empty-state-title" class="empty-state-title">ครูอร</h2>
+          <p id="empty-state-specialty" class="empty-state-specialty">อาจารย์</p>
+          <p id="empty-state-greeting">สวัสดีค่ะ เรียกครูอรได้เลย ถามมาได้ จะเริ่มจากภาพรวม แล้วค่อยอธิบายทีละขั้น</p>
+        </div>
+        <div id="loading-indicator" class="loading-indicator hidden">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+      </main>
+      </div>
+
+      <div id="error-banner" class="error-banner hidden"></div>
+
+      <form id="chat-form" class="chat-form">
+        <div class="model-picker">
+          <span class="visually-hidden" id="model-label">โมเดล</span>
+          <select id="model-select" class="visually-hidden" aria-labelledby="model-label"></select>
+          <button
+            type="button"
+            id="model-button"
+            class="model-button"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            aria-labelledby="model-label"
+          >
+            <img id="model-button-logo" class="model-logo" alt="" width="18" height="18" />
+            <span id="model-button-label">โมเดล</span>
+          </button>
+          <ul id="model-menu" class="model-menu hidden" role="listbox"></ul>
+        </div>
+        <input
+          id="message-input"
+          class="message-input"
+          type="text"
+          placeholder="อยากให้ช่วยอธิบายเรื่องอะไร..."
+          autocomplete="off"
+          required
+        />
+        <button id="send-button" class="send-button" type="submit">ส่ง</button>
+        <button id="stop-button" class="stop-button hidden" type="button">หยุด</button>
+      </form>
+    </div>
+
+    <dialog id="credits-dialog" class="credits-dialog" aria-labelledby="credits-title">
+      <form method="dialog" class="credits-card">
+        <header class="credits-header">
+          <p class="credits-kicker">โครงงานรายวิชา</p>
+          <h2 id="credits-title">ผู้จัดทำ</h2>
+        </header>
+
+        <div class="credits-body">
+          <section class="credits-block">
+            <h3>ผลงาน</h3>
+            <p class="credits-product">ผู้ช่วยเรียน</p>
+            <p>แชทบอทหลายบทบาทสำหรับติว ถาม และอธิบายความรู้ คณะเทคโนโลยีสารสนเทศ สจล.</p>
+          </section>
+
+          <section class="credits-block">
+            <h3>รายวิชา</h3>
+            <p>ปัญญาประดิษฐ์เพื่อการวิเคราะห์เชิงธุรกิจ (AI4BA)</p>
+            <p>คณะเทคโนโลยีสารสนเทศ สจล. · ปีการศึกษา 2569</p>
+          </section>
+
+          <section class="credits-block">
+            <h3>ผู้จัดทำ</h3>
+            <ul class="credits-members">
+              <li>
+                <span class="credits-member-name">Kittanai Kaptaphon</span>
+                <span class="credits-member-meta">รหัสนักศึกษา 68076005 · AI4BA</span>
+                <span class="credits-member-meta">คณะเทคโนโลยีสารสนเทศ สจล.</span>
+              </li>
+            </ul>
+          </section>
+
+          <section class="credits-block">
+            <h3>ซอร์สโค้ด</h3>
+            <a
+              class="credits-link"
+              href="https://github.com/Qwmxjk0/chatbot-it-kmitl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg
+                class="credits-github-icon"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  fill="currentColor"
+                  d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"
+                />
+              </svg>
+              github.com/Qwmxjk0/chatbot-it-kmitl
+            </a>
+          </section>
+        </div>
+
+        <button class="credits-close" type="submit">ปิด</button>
+      </form>
+    </dialog>
+
+    <script src="/static/js/chat.js"></script>
+  </body>
+</html>
